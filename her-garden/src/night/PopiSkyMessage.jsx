@@ -35,12 +35,12 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data
       const positions = []
       // A generous but phone-friendly particle count keeps the script legible on mobile.
-      for (let y = 18; y < canvas.height - 18; y += 4) {
-        for (let x = 18; x < canvas.width - 18; x += 4) {
-          if (pixels[(y * canvas.width + x) * 4 + 3] > 150) positions.push([x, y])
+      for (let y = 18; y < canvas.height - 18; y += 6) {
+        for (let x = 18; x < canvas.width - 18; x += 6) {
+          if (pixels[(y * canvas.width + x) * 4 + 3] > 175) positions.push([x, y])
         }
       }
-      const stride = Math.max(1, Math.ceil(positions.length / 4200))
+      const stride = Math.max(1, Math.ceil(positions.length / 2800))
       const selected = positions.filter((_, i) => i % stride === 0)
       const count = selected.length
       const start = new Float32Array(count * 3)
@@ -88,8 +88,8 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
             );
             vec3 p = mix(position, aTarget, gather) + drift * (0.25 + gather);
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
-            vAlpha = smoothstep(0.28, 0.72, uNight) * (0.52 + 0.48 * twinkle);
-            gl_PointSize = min((2.0 + twinkle * 1.6) * uPx * 8.0 / max(1.0, -mv.z), 5.5 * uPx);
+            vAlpha = smoothstep(0.20, 0.62, uNight) * (0.82 + 0.18 * twinkle);
+            gl_PointSize = min((2.7 + twinkle * 2.0) * uPx * 9.0 / max(1.0, -mv.z), 7.5 * uPx);
             gl_Position = projectionMatrix * mv;
           }
         `,
@@ -99,10 +99,12 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
             float d = length(gl_PointCoord - 0.5);
             float glow = exp(-d * d * 22.0);
             float core = smoothstep(0.22, 0.0, d);
-            vec3 gold = vec3(1.0, 0.78, 0.42);
-            vec3 rose = vec3(1.0, 0.56, 0.72);
-            vec3 color = mix(gold, rose, 0.28);
-            gl_FragColor = vec4(color * (glow * 1.7 + core * 2.2), vAlpha * glow);
+            vec3 gold = vec3(1.0, 0.84, 0.56);
+            vec3 rose = vec3(1.0, 0.70, 0.82);
+            vec3 color = mix(gold, rose, 0.18);
+            vec3 brightCore = mix(color, vec3(1.0, 0.97, 0.88), core * 0.9);
+            float intensity = glow * 2.4 + core * 4.0;
+            gl_FragColor = vec4(brightCore * intensity, vAlpha * min(1.0, glow * 1.8 + core * 1.2));
           }
         `,
       })
