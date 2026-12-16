@@ -88,23 +88,30 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
             );
             vec3 p = mix(position, aTarget, gather) + drift * (0.25 + gather);
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
-            vAlpha = smoothstep(0.20, 0.62, uNight) * (0.82 + 0.18 * twinkle);
-            gl_PointSize = min((2.7 + twinkle * 2.0) * uPx * 9.0 / max(1.0, -mv.z), 7.5 * uPx);
+            vAlpha = smoothstep(0.12, 0.52, uNight) * (0.94 + 0.06 * twinkle);
+            gl_PointSize = min((4.0 + twinkle * 3.0) * uPx * 10.0 / max(1.0, -mv.z), 14.0 * uPx);
             gl_Position = projectionMatrix * mv;
           }
         `,
         fragmentShader: `
           varying float vAlpha;
           void main() {
-            float d = length(gl_PointCoord - 0.5);
-            float glow = exp(-d * d * 22.0);
-            float core = smoothstep(0.22, 0.0, d);
-            vec3 gold = vec3(1.0, 0.84, 0.56);
-            vec3 rose = vec3(1.0, 0.70, 0.82);
-            vec3 color = mix(gold, rose, 0.18);
-            vec3 brightCore = mix(color, vec3(1.0, 0.97, 0.88), core * 0.9);
-            float intensity = glow * 2.4 + core * 4.0;
-            gl_FragColor = vec4(brightCore * intensity, vAlpha * min(1.0, glow * 1.8 + core * 1.2));
+            vec2 p = (gl_PointCoord - 0.5) * 2.0;
+            float d = length(p);
+            // Broad shooting-star halo, razor-bright core, and four-point stellar flare.
+            float halo = exp(-d * d * 5.5);
+            float core = exp(-d * d * 58.0);
+            float rays = exp(-abs(p.x) * 34.0) * exp(-abs(p.y) * 2.8)
+                       + exp(-abs(p.y) * 34.0) * exp(-abs(p.x) * 2.8);
+            float diagonal = exp(-abs(p.x - p.y) * 42.0) * exp(-abs(p.x + p.y) * 5.0)
+                           + exp(-abs(p.x + p.y) * 42.0) * exp(-abs(p.x - p.y) * 5.0);
+            float sparkle = max(0.0, 1.0 - smoothstep(0.88, 1.0, d));
+            vec3 warm = vec3(1.0, 0.72, 0.38);
+            vec3 whiteHot = vec3(1.0, 0.985, 0.91);
+            vec3 color = mix(warm, whiteHot, clamp(core * 1.4 + rays * 0.28, 0.0, 1.0));
+            float intensity = halo * 2.8 + core * 7.0 + rays * 1.7 + diagonal * 0.45;
+            float alpha = vAlpha * sparkle * min(1.0, halo * 1.35 + core + rays * 0.35);
+            gl_FragColor = vec4(color * intensity, alpha);
           }
         `,
       })
