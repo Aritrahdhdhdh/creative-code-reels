@@ -51,3 +51,11 @@ canvas { display: block; touch-action: none; }
   .journey { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+/* Compact translucent path controls for touch screens. */
+.path-controls { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+.path-button { width: 48px; height: 48px; border-radius: 17px; border: 1px solid rgba(220,240,255,.48); color: #f4f8ff; background: rgba(190,220,255,.16); box-shadow: 0 4px 22px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.25); backdrop-filter: blur(16px) saturate(1.35); -webkit-backdrop-filter: blur(16px) saturate(1.35); font: 300 30px/1 var(--sans); cursor: pointer; text-shadow: 0 1px 12px rgba(130,190,255,.8); transition: transform .18s, background .18s; }
+.path-button:active { transform: scale(.92); background: rgba(210,235,255,.3); }
+.path-button.down { }
+.motion-on { background: rgba(125,185,255,.34); border-color: rgba(220,240,255,.8); }
+@media (min-width: 601px) { .path-controls { bottom: 34px; } }

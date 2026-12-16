@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useValley } from '../store'
 import { setAmbience } from '../audio/ambience'
 
@@ -9,6 +10,20 @@ const Icon = {
 
 export default function Overlay() {
   const { started, scrolled, focus, sound, set } = useValley()
+  const [gyroOn, setGyroOn] = useState(false)
+  const toggleGyro = async () => {
+    try {
+      const Orientation = window.DeviceOrientationEvent
+      if (!gyroOn && Orientation?.requestPermission) {
+        const permission = await Orientation.requestPermission()
+        if (permission !== 'granted') return
+      }
+      const enabled = !gyroOn
+      setGyroOn(enabled)
+      window.dispatchEvent(new CustomEvent('garden:gyro', { detail: { enabled } }))
+    } catch (error) { console.warn('Motion controls unavailable', error) }
+  }
+  const movePath = (direction) => window.dispatchEvent(new CustomEvent('garden:move', { detail: { direction } }))
   const toggleSound = () => { setAmbience(!sound); set({ sound: !sound }) }
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())
 
@@ -21,12 +36,18 @@ export default function Overlay() {
             {sound ? Icon.soundOn : Icon.soundOff}<span>{sound ? 'Sound on' : 'Sound off'}</span>
           </button>
           <button className="pill icon" onClick={toggleFull} aria-label="Fullscreen" title="Fullscreen">{Icon.full}</button>
+          <button className={`pill ${gyroOn ? 'motion-on' : ''}`} onClick={toggleGyro} aria-pressed={gyroOn} title="Phone motion controls">⌖<span>{gyroOn ? 'Motion on' : 'Motion'}</span></button>
         </nav>
       </header>
 
       <div className={`scroll-hint ${started && scrolled < 0.02 && !focus ? 'on' : ''}`}>
         <span className="track"><span className="dot" /></span>
         <span>Scroll to wander · tap a flower</span>
+      </div>
+
+      <div className="path-controls" aria-label="Move along the garden path">
+        <button className="path-button" onClick={() => movePath(-1)} aria-label="Move backward" title="Back">⌃</button>
+        <button className="path-button down" onClick={() => movePath(1)} aria-label="Move forward" title="Forward">⌄</button>
       </div>
 
       <div className="journey" aria-hidden="true"><span style={{ transform: `scaleY(${scrolled})` }} /></div>

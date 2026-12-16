@@ -117,7 +117,7 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
           void main() {
             float progress = smoothstep(0.10, 0.78, uNight);
             float gather = smoothstep(aDelay, aDelay + 0.105, progress);
-            float twinkle = 0.68 + 0.32 * sin(uTime * (2.3 + aSeed * 1.8) + aSeed * 12.0);
+            float twinkle = 0.48 + 0.52 * (0.5 + 0.5 * sin(uTime * (3.0 + aSeed * 2.1) + aSeed * 12.0));
             vec3 drift = vec3(
               sin(uTime * 0.8 + aSeed * 13.0) * 0.018,
               sin(uTime * 1.1 + aSeed * 17.0) * 0.018,
@@ -145,12 +145,11 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
             float rays = exp(-abs(p.x) * 38.0) * exp(-abs(p.y) * 2.6)
                        + exp(-abs(p.y) * 38.0) * exp(-abs(p.x) * 2.6);
             float edge = 1.0 - smoothstep(0.88, 1.0, d);
-            vec3 gold = vec3(1.0, 0.79, 0.43);
-            vec3 white = vec3(1.0, 0.99, 0.91);
-            vec3 pink = vec3(1.0, 0.66, 0.82);
-            vec3 color = vKind > 0.5 ? pink : mix(gold, white, 0.82);
-            float energy = vKind > 0.5 ? halo * 2.2 + core * 4.0 : halo * 3.0 + core * 7.0 + rays * 1.1;
-            float alpha = vAlpha * edge * (vKind > 0.5 ? halo * 0.9 + core : min(1.0, halo * 1.3 + core + rays * 0.3));
+            vec3 iceBlue = vec3(0.28, 0.62, 1.0);
+            vec3 white = vec3(0.88, 0.96, 1.0);
+            vec3 color = mix(iceBlue, white, vKind > 0.5 ? 0.62 : 0.78);
+            float energy = vKind > 0.5 ? halo * 2.8 + core * 5.2 : halo * 3.8 + core * 8.5 + rays * 1.8;
+            float alpha = vAlpha * edge * (0.78 + 0.22 * vTwinkle) * (vKind > 0.5 ? halo * 1.0 + core : min(1.0, halo * 1.45 + core + rays * 0.4));
             gl_FragColor = vec4(color * energy * (0.92 + 0.08 * vTwinkle), alpha);
           }
         `,

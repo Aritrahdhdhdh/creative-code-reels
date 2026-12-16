@@ -23,7 +23,7 @@ export default function CameraDirector() {
   const focus = useValley((s) => s.focus)
   const s = useMemo(() => ({
     p: 0, pT: 0, intro: 0, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, f: 0,
-    lastInput: 0, drag: null, moved: 0, pointerT: 0, cx: 0, cy: 0, cxS: 0, cyS: 0,
+    lastInput: 0, drag: null, moved: 0, pointerT: 0, cx: 0, cy: 0, cxS: 0, cyS: 0, gyroYaw: 0, gyroPitch: 0, gyroOn: false,
     pos: new THREE.Vector3(), look: new THREE.Vector3(), focusPos: new THREE.Vector3(), focusLook: new THREE.Vector3(),
   }), [])
   const tmp = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), ray: new THREE.Raycaster(), ndc: new THREE.Vector2(), q: new THREE.Vector3() }), [])
@@ -117,6 +117,22 @@ export default function CameraDirector() {
         useValley.getState().set({ focus: { name: sp.name, latin: sp.latin, position: { x: h.x, y: h.y, z: h.z }, id: Math.random() } })
       } else leaveFocus()
     }
+    const onGardenMove = (e) => {
+      if (s.intro < 0.98) return
+      leaveFocus()
+      s.pT = THREE.MathUtils.clamp(s.pT + e.detail.direction * 0.055, 0, 1)
+      s.lastInput = live.time
+    }
+    const onGyroToggle = (e) => {
+      s.gyroOn = !!e.detail.enabled
+      if (!s.gyroOn) { s.gyroYaw = 0; s.gyroPitch = 0 }
+    }
+    const onOrientation = (e) => {
+      if (!s.gyroOn || e.gamma == null || e.beta == null) return
+      s.gyroYaw = THREE.MathUtils.clamp(e.gamma / 55, -0.42, 0.42)
+      s.gyroPitch = THREE.MathUtils.clamp((e.beta - 45) / 100, -0.28, 0.28)
+      s.lastInput = live.time
+    }
     const onKey = (e) => {
       if (e.key === 'Escape') leaveFocus()
       if (s.intro < 0.98) return
@@ -151,6 +167,9 @@ export default function CameraDirector() {
     el.addEventListener('touchstart', onTouchStart, { passive: true })
     el.addEventListener('touchmove', onTouchMove, { passive: true })
     window.addEventListener('keydown', onKey)
+    window.addEventListener('garden:move', onGardenMove)
+    window.addEventListener('garden:gyro', onGyroToggle)
+    window.addEventListener('deviceorientation', onOrientation)
     return () => {
       el.removeEventListener('wheel', onWheel)
       el.removeEventListener('pointerdown', onDown)
@@ -159,6 +178,9 @@ export default function CameraDirector() {
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('garden:move', onGardenMove)
+      window.removeEventListener('garden:gyro', onGyroToggle)
+      window.removeEventListener('deviceorientation', onOrientation)
     }
   }, [camera, gl])
 
@@ -175,8 +197,8 @@ export default function CameraDirector() {
     // the view follows the cursor slightly, on top of any drag-look
     s.cxS = damp(s.cxS, s.cx, 2, dt)
     s.cyS = damp(s.cyS, s.cy, 2, dt)
-    s.yaw = damp(s.yaw, s.yawT - s.cxS * 0.22, 5, dt)
-    s.pitch = damp(s.pitch, s.pitchT + s.cyS * 0.1, 5, dt)
+    s.yaw = damp(s.yaw, s.yawT - s.cxS * 0.22 + s.gyroYaw, 5, dt)
+    s.pitch = damp(s.pitch, s.pitchT + s.cyS * 0.1 + s.gyroPitch, 5, dt)
     windUniforms.uPointerOn.value = damp(windUniforms.uPointerOn.value, t - s.pointerT < 1.5 ? 1 : 0, 3, dt)
 
     // path pose
