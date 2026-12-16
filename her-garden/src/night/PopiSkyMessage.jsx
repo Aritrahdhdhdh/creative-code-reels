@@ -9,8 +9,10 @@ import { windUniforms } from '../shaders/wind'
 // across the night sky. Parenting it to the camera keeps the message readable while exploring.
 export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
   const { camera } = useThree()
+  const groupRef = useRef(null)
   const pointsRef = useRef(null)
   const materialRef = useRef(null)
+  const directionRef = useRef(new THREE.Vector3())
 
   useEffect(() => {
     let cancelled = false
@@ -107,7 +109,7 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
       points = new THREE.Points(geometry, material)
       points.frustumCulled = false
       points.position.set(0, 0.8, -8)
-      camera.add(points)
+      groupRef.current?.add(points)
       pointsRef.current = points
       materialRef.current = material
     })()
@@ -115,7 +117,7 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
     return () => {
       cancelled = true
       if (points) {
-        camera.remove(points)
+        points.parent?.remove(points)
         points.geometry.dispose()
         points.material.dispose()
       }
@@ -125,8 +127,13 @@ export default function PopiSkyMessage({ text = 'I Love You Popi' }) {
   }, [camera, text])
 
   useFrame(() => {
+    // Keep the message in front of the camera, but inside the scene graph so Three.js renders it.
+    if (groupRef.current) {
+      groupRef.current.position.copy(camera.position)
+      groupRef.current.quaternion.copy(camera.quaternion)
+    }
     if (materialRef.current) materialRef.current.uniforms.uTime.value = windUniforms.uTime.value
   })
 
-  return null
+  return <group ref={groupRef} />
 }
