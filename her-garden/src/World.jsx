@@ -21,9 +21,9 @@ import { ReelDriver, ReelCamera, updateOverlay, applyTime } from './night/Reel'
 import * as THREE from 'three'
 
 const QUALITY = {
-  low: { flowers: 0.45, grass: 60000, sprites: 160000, leaves: 90000, butterflies: 14, shadows: 1024, dof: false },
-  medium: { flowers: 0.7, grass: 100000, sprites: 260000, leaves: 160000, butterflies: 18, shadows: 2048, dof: false },
-  high: { flowers: 1, grass: 140000, sprites: 380000, leaves: 240000, butterflies: 24, shadows: 2048, dof: true },
+  low: { flowers: 0.45, grass: 60000, realGrass: 65000, dayFlowers: 1100, sprites: 160000, leaves: 90000, butterflies: 14, shadows: 1024, dof: false },
+  medium: { flowers: 0.7, grass: 100000, realGrass: 115000, dayFlowers: 1750, sprites: 260000, leaves: 160000, butterflies: 18, shadows: 2048, dof: false },
+  high: { flowers: 1, grass: 140000, realGrass: 200000, dayFlowers: 2600, sprites: 380000, leaves: 240000, butterflies: 24, shadows: 2048, dof: true },
 }
 
 // In interactive mode, let the garden move through a slow 90-second day/night cycle.
@@ -82,19 +82,19 @@ export default function World({ quality = 'high' }) {
       <Clouds />
       <Terrain />
       <Grass count={REEL ? Math.round(q.grass * 0.5) : q.grass} />
-      {REEL && !location.search.includes('nog') && <RealGrass />}
+      {/* The reel's dense meadow and photo-flower atlas now carry over into free exploration. */}
+      <RealGrass blades={REEL ? 200000 : q.realGrass} />
       <LeafSprites count={q.leaves} />
       <SpriteFlowers count={q.sprites} />
-      {/* hand-built 3D species are now a supporting cast; the photo library leads */}
       {!REEL && <Flowers density={q.flowers * 0.5} />}
       <PhotoFlowers quality={quality} />
+      <DayNightFlowers count={REEL ? 986 : q.dayFlowers} from={REEL ? 0.165 : 0.02} to={REEL ? 0.305 : 0.98} />
       {!REEL && <Rabbits />}
       {!location.search.includes('nob') && <Butterflies count={q.butterflies} />}
       <Pollen />
       <DriftingPetals />
       <LightRays />
       {REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
-      {REEL && <DayNightFlowers />}
       <NightFlowers />
       <Fireflies />
       {REEL && <FireflyHearts />}
