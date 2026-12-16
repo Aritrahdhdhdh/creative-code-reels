@@ -4,8 +4,7 @@ import { rng, heightAt, PATH } from '../world/terrain'
 import { windUniforms, windGLSL } from '../shaders/wind'
 import { SUN, FOG } from '../world/Landscape'
 
-/** a dense, natural meadow for the stretch the camera walks through: thin curved blades growing in tufts,
- *  each with its own shade (fresh, yellow-green, blue-green, some dry straw), dark at the roots and glowing when backlit */
+/** a dense, natural meadow: thin curved blades growing in tufts, with varied shades and wind */
 export default function RealGrass({ blades = 200000, from = 0.12, to = 0.32, width = 9 }) {
   const mesh = useMemo(() => {
     const SEG = 6, pos = [], idx = []
@@ -19,7 +18,6 @@ export default function RealGrass({ blades = 200000, from = 0.12, to = 0.32, wid
     const a = new THREE.Vector3(), b = new THREE.Vector3()
     let n = 0
     while (n < blades) {
-      // a tuft: 6-16 blades from one spot, leaning outward
       const u = from + R() * (to - from)
       PATH.getPointAt(u, a); PATH.getTangentAt(u, b)
       const side = (R() - 0.5) * 2 * width
@@ -29,7 +27,7 @@ export default function RealGrass({ blades = 200000, from = 0.12, to = 0.32, wid
       for (let j = 0; j < m && n < blades; j++, n++) {
         const ang = R() * Math.PI * 2, rr = Math.sqrt(R()) * 0.07
         const x = tx + Math.cos(ang) * rr, z = tz + Math.sin(ang) * rr
-        const h = tuftH * (0.55 + R() * 0.6) * (R() < 0.04 ? 1.6 : 1)      // a few seed stalks stand taller
+        const h = tuftH * (0.55 + R() * 0.6) * (R() < 0.04 ? 1.6 : 1)
         aRoot.set([x, heightAt(x, z) - 0.01, z, ang + (R() - 0.5) * 0.9], n * 4)
         aShape.set([h, 0.006 + R() * 0.009, 0.15 + R() * 0.55, kind < 0.12 ? 3.5 + R() * 0.5 : Math.floor(kind * 3.4) + R() * 0.6], n * 4)
       }
@@ -40,13 +38,12 @@ export default function RealGrass({ blades = 200000, from = 0.12, to = 0.32, wid
     const mat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       uniforms: { ...windUniforms, uSun: { value: SUN }, uFog: { value: FOG.color } },
-      vertexShader: /* glsl */ `${windGLSL}
+      vertexShader: `${windGLSL}
         uniform vec3 uSun;
-        attribute vec4 aRoot, aShape;      // root xyz + facing ;  height, width, lean, colour family
+        attribute vec4 aRoot, aShape;
         varying float vK, vKind, vLight, vBack, vFog;
         void main(){
           float k = position.y, h = aShape.x, lean = aShape.z;
-          // curved blade: it bends over along its facing direction, more toward the tip
           float fwd = lean * k * k * h, up = h * k * (1.0 - 0.3 * lean * k);
           float wdt = aShape.y * pow(max(1.0 - k, 1e-4), 0.6) * (k > 0.999 ? 0.0 : 1.0);
           float c = cos(aRoot.w), s = sin(aRoot.w);
@@ -63,7 +60,7 @@ export default function RealGrass({ blades = 200000, from = 0.12, to = 0.32, wid
           vFog = smoothstep(18.0, 230.0, -mv.z);
           gl_Position = projectionMatrix * mv;
         }`,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform vec3 uFog;
         varying float vK, vKind, vLight, vBack, vFog;
         void main(){
@@ -75,8 +72,8 @@ export default function RealGrass({ blades = 200000, from = 0.12, to = 0.32, wid
           vec3 col = mix(root, mid, smoothstep(0.0, 0.45, vK));
           col = mix(col, tip, smoothstep(0.55, 1.0, vK));
           col = pow(max(col, vec3(1e-4)), vec3(2.2));
-          col *= mix(0.28, 1.0, pow(max(vK, 1e-4), 0.55)) * (0.4 + 0.75 * vLight) * vec3(1.05, 0.96, 0.82);   // shade at the roots, warm sun
-          col += vec3(0.5, 0.58, 0.1) * vBack * vK * 0.7;                                          // light coming through the blades
+          col *= mix(0.28, 1.0, pow(max(vK, 1e-4), 0.55)) * (0.4 + 0.75 * vLight) * vec3(1.05, 0.96, 0.82);
+          col += vec3(0.5, 0.58, 0.1) * vBack * vK * 0.7;
           col = mix(col, uFog, vFog);
           if (any(isnan(col))) col = vec3(0.02, 0.04, 0.01);
           gl_FragColor = vec4(col, 1.0);
