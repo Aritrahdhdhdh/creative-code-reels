@@ -17,6 +17,7 @@ import NightFlowers from './night/NightFlowers'
 import FireflyHearts from './night/FireflyHearts'
 import DayNightFlowers from './night/DayNightFlowers'
 import RealGrass from './night/RealGrass'
+import PopiSkyMessage from './night/PopiSkyMessage'
 import { ReelDriver, ReelCamera, updateOverlay, applyTime } from './night/Reel'
 import * as THREE from 'three'
 
@@ -98,6 +99,7 @@ export default function World({ quality = 'high' }) {
       <NightFlowers />
       <Fireflies />
       {REEL && <FireflyHearts />}
+      {!REEL && <PopiSkyMessage text="I Love You Popi" />}
       {FX && <EffectComposer multisampling={4}>
         {q.dof ? <DepthOfField worldFocusDistance={4.5} worldFocusRange={9} bokehScale={2.2} /> : <></>}
         <NightGrade />
