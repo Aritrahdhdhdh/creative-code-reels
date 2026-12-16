@@ -10,14 +10,14 @@ import Rabbits from './creatures/Rabbits'
 import CameraDirector from './camera/CameraDirector'
 import { windUniforms } from './shaders/wind'
 import { live } from './store'
-import { REEL, reel, tod } from './night/tod'
+import { REEL, reel, tod, DUR } from './night/tod'
 import { NightGrade } from './night/NightGrade'
 import Fireflies from './night/Fireflies'
 import NightFlowers from './night/NightFlowers'
 import FireflyHearts from './night/FireflyHearts'
 import DayNightFlowers from './night/DayNightFlowers'
 import RealGrass from './night/RealGrass'
-import { ReelDriver, ReelCamera, updateOverlay } from './night/Reel'
+import { ReelDriver, ReelCamera, updateOverlay, applyTime } from './night/Reel'
 import * as THREE from 'three'
 
 const QUALITY = {
@@ -26,11 +26,20 @@ const QUALITY = {
   high: { flowers: 1, grass: 140000, sprites: 380000, leaves: 240000, butterflies: 24, shadows: 2048, dof: true },
 }
 
+// In interactive mode, let the garden move through a slow 90-second day/night cycle.
+// The reel keeps its precise 20-second, frame-driven timeline.
+const INTERACTIVE_DAY_SECONDS = 90
+
 function Clock() {
-  useFrame((_, dt) => {
-    live.time = REEL ? 40 + reel.t : live.time + Math.min(dt, 0.05)   // reel mode: time comes from the frame number
+  useFrame(({ scene }, dt) => {
+    live.time = REEL ? 40 + reel.t : live.time + Math.min(dt, 0.05)
     windUniforms.uTime.value = live.time
-    if (REEL) updateOverlay(reel.t)
+    if (REEL) {
+      updateOverlay(reel.t)
+    } else {
+      const cycleTime = ((live.time % INTERACTIVE_DAY_SECONDS) / INTERACTIVE_DAY_SECONDS) * DUR
+      applyTime(cycleTime, scene)
+    }
   }, -10)
   return null
 }
