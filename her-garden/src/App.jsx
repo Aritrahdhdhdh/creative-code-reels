@@ -7,8 +7,9 @@ import { REEL, CODE, SCENE_H } from './night/tod'
 import { CodeEditor } from './night/CodeEditor'
 import { ReelOverlay } from './night/Reel'
 
-// ?q=low | medium | high (default high). Lower it on laptops with integrated graphics.
-const quality = new URLSearchParams(window.location.search).get('q') || 'high'
+// ?q=low | medium | high. Use medium by default on phones to keep the interactive garden smooth.
+const defaultQuality = window.innerWidth < 700 ? 'medium' : 'high'
+const quality = new URLSearchParams(window.location.search).get('q') || defaultQuality
 
 export default function App() {
   return (
