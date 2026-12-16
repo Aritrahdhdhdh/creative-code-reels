@@ -83,7 +83,7 @@ export default function World({ quality = 'high' }) {
       <Terrain />
       <Grass count={REEL ? Math.round(q.grass * 0.5) : q.grass} />
       {/* The reel's dense meadow and photo-flower atlas now carry over into free exploration. */}
-      <RealGrass blades={REEL ? 200000 : q.realGrass} />
+      <RealGrass blades={REEL ? 200000 : q.realGrass} from={REEL ? 0.12 : 0.02} to={REEL ? 0.32 : 0.98} width={REEL ? 9 : 10} />
       <LeafSprites count={q.leaves} />
       <SpriteFlowers count={q.sprites} />
       {!REEL && <Flowers density={q.flowers * 0.5} />}
